@@ -1,0 +1,18 @@
+{
+  "kind": "unknown_member",
+  "status": "SETTLED",
+  "winner": "M03",
+  "discount": 24900,
+  "net_chit_amount": 75100,
+  "commission": 5000,
+  "share_of_discount": 995,
+  "due_per_member": 4005,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 6,
+      "reason": "UNKNOWN_MEMBER"
+    }
+  ],
+  "superseded": []
+}

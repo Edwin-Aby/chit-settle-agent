@@ -1,0 +1,18 @@
+{
+  "kind": "below_commission",
+  "status": "SETTLED",
+  "winner": "M12",
+  "discount": 12800,
+  "net_chit_amount": 87200,
+  "commission": 4000,
+  "share_of_discount": 440,
+  "due_per_member": 4560,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 2,
+      "reason": "BELOW_COMMISSION"
+    }
+  ],
+  "superseded": []
+}

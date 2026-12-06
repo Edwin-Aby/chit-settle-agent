@@ -1,0 +1,18 @@
+{
+  "kind": "in_arrears",
+  "status": "SETTLED",
+  "winner": "M01",
+  "discount": 30300,
+  "net_chit_amount": 69700,
+  "commission": 5000,
+  "share_of_discount": 1265,
+  "due_per_member": 3735,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 5,
+      "reason": "IN_ARREARS"
+    }
+  ],
+  "superseded": []
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "already_prized",
+  "status": "SETTLED",
+  "winner": "M01",
+  "discount": 19200,
+  "net_chit_amount": 80800,
+  "commission": 7000,
+  "share_of_discount": 610,
+  "due_per_member": 4390,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 3,
+      "reason": "ALREADY_PRIZED"
+    }
+  ],
+  "superseded": []
+}

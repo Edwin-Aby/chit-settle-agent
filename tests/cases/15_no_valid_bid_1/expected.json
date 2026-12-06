@@ -1,0 +1,20 @@
+{
+  "kind": "no_valid_bid",
+  "status": "BLOCKED",
+  "block_kind": "NO_VALID_BID",
+  "rejected": [
+    {
+      "row": 2,
+      "reason": "UNKNOWN_MEMBER"
+    },
+    {
+      "row": 3,
+      "reason": "IN_ARREARS"
+    },
+    {
+      "row": 4,
+      "reason": "ALREADY_PRIZED"
+    }
+  ],
+  "superseded": []
+}

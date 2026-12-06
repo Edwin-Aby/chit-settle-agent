@@ -1,0 +1,13 @@
+{
+  "kind": "normal",
+  "status": "SETTLED",
+  "winner": "M16",
+  "discount": 32000,
+  "net_chit_amount": 68000,
+  "commission": 6000,
+  "share_of_discount": 1300,
+  "due_per_member": 3700,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": []
+}

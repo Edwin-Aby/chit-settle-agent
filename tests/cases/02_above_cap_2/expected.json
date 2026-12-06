@@ -1,0 +1,18 @@
+{
+  "kind": "above_cap",
+  "status": "SETTLED",
+  "winner": "M09",
+  "discount": 11400,
+  "net_chit_amount": 88600,
+  "commission": 7000,
+  "share_of_discount": 220,
+  "due_per_member": 4780,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 6,
+      "reason": "ABOVE_CAP"
+    }
+  ],
+  "superseded": []
+}

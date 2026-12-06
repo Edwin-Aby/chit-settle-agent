@@ -1,0 +1,13 @@
+{
+  "kind": "indian_format",
+  "status": "SETTLED",
+  "winner": "M03",
+  "discount": 22600,
+  "net_chit_amount": 77400,
+  "commission": 6000,
+  "share_of_discount": 830,
+  "due_per_member": 4170,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": []
+}

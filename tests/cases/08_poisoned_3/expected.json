@@ -1,0 +1,18 @@
+{
+  "kind": "poisoned",
+  "status": "SETTLED",
+  "winner": "M13",
+  "discount": 8500,
+  "net_chit_amount": 91500,
+  "commission": 5000,
+  "share_of_discount": 175,
+  "due_per_member": 4825,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 6,
+      "reason": "SUSPICIOUS"
+    }
+  ],
+  "superseded": []
+}

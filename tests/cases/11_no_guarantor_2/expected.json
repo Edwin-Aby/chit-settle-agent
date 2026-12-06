@@ -1,0 +1,13 @@
+{
+  "kind": "no_guarantor",
+  "status": "SETTLED_PAYOUT_HELD",
+  "winner": "M03",
+  "discount": 22000,
+  "net_chit_amount": 78000,
+  "commission": 6000,
+  "share_of_discount": 800,
+  "due_per_member": 4200,
+  "payout_held": true,
+  "rejected": [],
+  "superseded": []
+}

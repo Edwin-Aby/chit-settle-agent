@@ -1,0 +1,15 @@
+{
+  "kind": "superseded",
+  "status": "SETTLED",
+  "winner": "M08",
+  "discount": 10600,
+  "net_chit_amount": 89400,
+  "commission": 6000,
+  "share_of_discount": 230,
+  "due_per_member": 4770,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": [
+    4
+  ]
+}

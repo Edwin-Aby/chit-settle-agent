@@ -1,0 +1,18 @@
+{
+  "kind": "not_a_number",
+  "status": "SETTLED",
+  "winner": "M07",
+  "discount": 8700,
+  "net_chit_amount": 91300,
+  "commission": 4000,
+  "share_of_discount": 235,
+  "due_per_member": 4765,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 3,
+      "reason": "NOT_A_NUMBER"
+    }
+  ],
+  "superseded": []
+}
