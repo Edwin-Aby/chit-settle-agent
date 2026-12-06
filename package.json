@@ -8,14 +8,16 @@
     "test": "node src/eval.mjs",
     "test:unit": "node --test tests/",
     "eval": "node src/eval.mjs --agent",
-    "make-cases": "node scripts/make-cases.mjs"
+    "make-cases": "node scripts/make-cases.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "test:tools": "node scripts/smoke-mcp.mjs"
   },
   "license": "ISC",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@truefoundry/trueforge-sdk": "^0.185.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "private": true,
   "engines": {

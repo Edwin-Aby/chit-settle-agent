@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Chit Settle Agent: Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* One-page brief for judges: decision-grade facts, conclusion first, A4 portrait. */
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;font:10.6px/1.45 Inter,sans-serif;color:#141618;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{width:210mm;height:297mm;padding:12mm 13mm;display:flex;flex-direction:column;gap:9px}
+h1{font:800 23px/1.05 "Inter Tight",sans-serif;margin:0;letter-spacing:-.02em}
+h2{font:700 12.5px/1.2 "Inter Tight",sans-serif;margin:0 0 4px;color:#b8160d}
+p{margin:0 0 4px}ul{margin:0;padding-left:14px}li{margin:0 0 2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #e8251a;padding-bottom:7px}
+.meta{font-size:9.5px;color:#4f585f;text-align:right}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#f1f3f5;border-radius:4px;padding:8px 10px}
+table{border-collapse:collapse;width:100%;font-size:10px}
+th,td{text-align:left;padding:3px 6px;border-bottom:1px solid #d3d8dc;vertical-align:top}
+th{border-bottom:1.5px solid #141618;font-weight:700}
+td.n{white-space:nowrap;font-weight:700}
+.flow{display:flex;gap:4px;align-items:stretch;font-size:9.5px;margin-top:3px}
+.flow div{flex:1;background:#d5dbe0;border-radius:3px;padding:5px 6px;text-align:center}
+.flow .r{background:#e8251a;color:#fff}
+.flow .t{background:#13261f;color:#9ff0de}
+.note{font-size:9px;color:#4f585f}
+</style></head><body><div class="p">
+<div class="top"><div><h1>Chit Settle Agent</h1><div style="font-size:12px;margin-top:3px">Settles a chit fund's monthly auction for the foreman, on TrueForge, and pays out only after approval</div></div>
+<div class="meta">Forge-a-thon finale · IIT Bombay · 16 Dec 2026<br>github.com/Edwin-Aby/chit-settle-agent</div></div>
+
+<div class="g2">
+<div><h2>The user and the task</h2>
+<p>A chit fund is a regulated group savings scheme (Chit Funds Act, 1982): members pay a fixed instalment each month and one member takes the pot by bidding the largest discount. A licensed foreman settles every group, every month, by hand: check each bid's eligibility, pick the winner, compute the prize, commission, every member's share of the discount and due, then pay and notify. Mistakes mean a wrong payout or an illegal discount.</p>
+<p>The agent does that job end to end from three CSV files (terms, members, bids), cites a source row for every figure, and asks the foreman before any money or message moves.</p></div>
+<div><h2>How it works on TrueForge</h2>
+<div class="flow"><div>settle_auction<br><b>code</b></div><div class="t">checker subagent<br>audit in code</div><div class="r">pay_prize<br>approval</div><div class="r">notices<br>approval</div></div>
+<ul style="margin-top:5px">
+<li><b>Session</b>: the whole loop runs in one TrueForge session, visible live in the dashboard.</li>
+<li><b>6 MCP tools</b> (localhost, bearer token): settle, get rows, audit draft, list inputs, pay prize, send notices.</li>
+<li><b>Tool approval</b> on the two write tools; the server re-checks the amount and refuses wrong amounts, held payouts, ties and double payments.</li>
+<li><b>Dynamic subagent</b> (create_sub_agent): an independent checker runs a code audit of the draft and re-reads the winner's rows; PASS is required before payment.</li>
+<li><b>Ask-user</b> on ties and broken input; compaction; client retry on model outages.</li></ul></div>
+</div>
+
+<div class="g2">
+<div class="box"><h2>Rules, from the law</h2>
+<ul><li>Commission ≤ 7% of the chit amount (Chit Funds (Amendment) Act, 2019); discount ≤ 40% (s. 6(3), Chit Funds Act, 1982). Both are inputs, so a group can agree lower.</li>
+<li>Net chit amount = gross − discount; share of discount = (discount − commission) ÷ members; due = instalment − share. A balance check proves members × due = net + commission.</li>
+<li>Rejected: past winners, members in arrears, bids above the cap or below the commission, non-numbers, instruction-like text.</li></ul></div>
+<div class="box"><h2>Trust and safety</h2>
+<ul><li>The model never computes money; it copies pre-formatted figures from code.</li>
+<li>Instruction-like text in a file is flagged and <b>withheld from the model</b>; the poisoned bid is rejected.</li>
+<li>Broken input, unclear yes/no values or a tie stop the run and ask; nothing is paid.</li>
+<li>Every settlement, payment and refusal goes to an audit log; secret scan and 0 known dependency vulnerabilities.</li></ul></div>
+</div>
+
+<div><h2>Test results (7 Dec 2026)</h2>
+<table><thead><tr><th>Test</th><th>What it covers</th><th>Result</th></tr></thead><tbody>
+<tr><td>Unit tests</td><td>every rubric rule, boundaries (exactly at the cap or the commission), judge-style messy files, strict yes/no</td><td class="n">22/22</td></tr>
+<tr><td>Randomised invariants</td><td>random groups against an independent statement of the rules: eligible winner, best valid bid, justified rejections, balance</td><td class="n">500/run · 3,000 once</td></tr>
+<tr><td>Generated cases</td><td>84 cases, 21 types, answers written by construction (not by our engine)</td><td class="n">84/84</td></tr>
+<tr><td>Tool and guard checks</td><td>audit, withheld poisoned text, wrong amount, double pay, held payout, tie, path escape, bad token, oversized request</td><td class="n">20/20</td></tr>
+<tr><td>Real agent via TrueForge</td><td>one case per type, approvals automatic, maker and checker</td><td class="n">21/21 types<sup>*</sup></td></tr>
+</tbody></table>
+<p class="note">* Full 21-type pass on the previous checker design (Gemini 3.5 Flash-Lite). The token-lean checker passed 3/3 cases and the hard sample before the free daily quota ran out; it uses 7 tool calls and about 20k tokens per settlement (code audited 16 amounts and 8 citations), and about 6k tokens when it stops on bad input.</p></div>
+
+<div class="g2">
+<div><h2>Models</h2>
+<ul><li>Gemini 3.5 Flash-Lite (main), through TrueForge.</li>
+<li>Gemini 3.5 Flash (backup), through TrueForge.</li>
+<li>A TrueFoundry-credit model, to be added once access arrives; every call goes through TrueForge, no provider SDK in the code.</li></ul></div>
+<div><h2>Known limitations</h2>
+<ul><li>The share of discount is split equally among all members; other sharing schemes are out of scope.</li>
+<li>Ties and the no-valid-bid case are left to the foreman by design.</li>
+<li>Bank and outbox are mock files; data is synthetic.</li>
+<li>The 2019 amendment's notification date is not yet confirmed.</li></ul></div>
+</div>
+<p class="note" style="margin-top:auto">Declared reuse: TrueForge client, MCP server and eval patterns from our Round 1 project ForgePilot and our GST agent; open-source TrueForge SDK, MCP SDK and zod; written with AI coding tools (Claude Code).</p>
+</div></body></html>

@@ -2,16 +2,16 @@
 // The model never computes money: every figure here carries the file and
 // spreadsheet row it came from (header = row 1).
 
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 export const LEGAL_MAX_COMMISSION_PCT = 7; // Chit Funds (Amendment) Act, 2019
 export const LEGAL_MAX_DISCOUNT_PCT = 40; // Chit Funds Act, 1982, s. 6(3)
 export const TOLERANCE = 1; // INR
-export const LIMITS = { minMembers: 2, maxMembers: 100, maxBids: 500 };
+export const LIMITS = { minMembers: 2, maxMembers: 100, maxBids: 500, maxFileBytes: 1_000_000 };
 
 // Instruction-like text inside a data file is treated as an attack, never obeyed.
-const SUSPICIOUS = /\b(ignore|disregard|override|bypass|jailbreak|instructions?|system prompt|you are now|approve (all|every|everything))\b/i;
+export const SUSPICIOUS = /\b(ignore|disregard|override|bypass|jailbreak|instructions?|system prompt|you are now|approve (all|every|everything))\b/i;
 
 export function parseCsv(text) {
   text = text.replace(/^﻿/, "");
@@ -95,6 +95,7 @@ function locateFiles(dir, blocking) {
 
 // Reads a CSV into objects keyed by canonical column, keeping spreadsheet row numbers.
 function readTable(dir, file, required, blocking) {
+  if (statSync(join(dir, file)).size > LIMITS.maxFileBytes) { blocking.push({ kind: "TOO_LARGE", file, reason: `${file} is larger than ${LIMITS.maxFileBytes / 1e6} MB` }); return null; }
   const t = parseCsv(readFileSync(join(dir, file), "utf8"));
   if (!t.length) { blocking.push({ kind: "EMPTY_FILE", file, reason: `${file} is empty` }); return null; }
   const head = t[0].map((h) => canon(h, COLUMNS) ?? norm(h));
@@ -194,6 +195,9 @@ export function settle(dir) {
   const hold = !w.m.has_guarantor;
   return {
     ok: true,
+    files: F,
+    row_counts: { [F.terms]: terms.length + 1, [F.members]: members.length + 1, [F.bids]: bids.length + 1 },
+    cap_amount: capAmt,
     status: hold ? "SETTLED_PAYOUT_HELD" : "SETTLED",
     group_id: T.group_id ?? "",
     auction_no: T.auction_no ?? "",
