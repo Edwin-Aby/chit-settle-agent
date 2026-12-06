@@ -1,0 +1,18 @@
+{
+  "kind": "invalid_tie",
+  "status": "SETTLED",
+  "winner": "M15",
+  "discount": 12100,
+  "net_chit_amount": 87900,
+  "commission": 5000,
+  "share_of_discount": 355,
+  "due_per_member": 4645,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 3,
+      "reason": "ALREADY_PRIZED"
+    }
+  ],
+  "superseded": []
+}

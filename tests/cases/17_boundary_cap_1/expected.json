@@ -1,0 +1,13 @@
+{
+  "kind": "boundary_cap",
+  "status": "SETTLED",
+  "winner": "M02",
+  "discount": 30000,
+  "net_chit_amount": 70000,
+  "commission": 6000,
+  "share_of_discount": 1200,
+  "due_per_member": 3800,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": []
+}

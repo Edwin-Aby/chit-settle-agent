@@ -1,0 +1,13 @@
+{
+  "kind": "boundary_commission",
+  "status": "SETTLED",
+  "winner": "M07",
+  "discount": 7000,
+  "net_chit_amount": 93000,
+  "commission": 7000,
+  "share_of_discount": 0,
+  "due_per_member": 5000,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": []
+}

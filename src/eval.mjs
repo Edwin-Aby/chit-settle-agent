@@ -76,6 +76,9 @@ for (const name of names) {
       const t = res.metrics?.total_tokens ?? res.metrics?.totalTokens ?? 0;
       tokens += t;
       extra = ` [${res.model}] (${res.toolCalls.length} tool calls${t ? `, ${t} tokens` : ""})`;
+      // Free model tiers allow few requests per minute; EVAL_PAUSE_S spaces the runs out.
+      const pause = Number(process.env.EVAL_PAUSE_S || 0);
+      if (pause) await new Promise((r) => setTimeout(r, pause * 1000));
     }
   } catch (err) {
     f = [`crashed: ${err.message}`];

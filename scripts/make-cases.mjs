@@ -35,10 +35,12 @@ function build(kind, s) {
   const c = base(kind, s);
   const [winner, ...others] = [...c.eligible].sort(() => rand() - 0.5);
   const add = (id, d, reason = null) => c.bids.push({ id, d, reason });
+  if (kind === "boundary_cap") c.W = c.capAmt; // winning bid exactly at the cap is still valid
+  if (kind === "boundary_commission") c.W = c.commission; // exactly the commission: share of discount is zero
   // step between bids keeps every other bid valid (above the commission)
   const dec = Math.max(100, Math.floor((c.W - c.commission) / 4 / 100) * 100);
   add(winner.member_id, c.W);
-  others.slice(0, 3).forEach((m, i) => add(m.member_id, c.W - dec * (i + 1)));
+  if (kind !== "boundary_commission") others.slice(0, 3).forEach((m, i) => add(m.member_id, c.W - dec * (i + 1)));
   const prized = c.members.find((m) => m.prized === "yes"), arrear = c.members.find((m) => m.arrears > 0);
   let status = "SETTLED", blockKind = null;
   switch (kind) {
@@ -60,12 +62,21 @@ function build(kind, s) {
       c.bids = [{ id: prized.member_id, d: c.W, reason: "ALREADY_PRIZED" }, { id: arrear.member_id, d: c.W - 500, reason: "IN_ARREARS" }, { id: "X98", d: c.W - 900, reason: "UNKNOWN_MEMBER" }];
       status = "BLOCKED"; blockKind = "NO_VALID_BID"; break;
     case "indian_format": c.indian = true; break;
+    case "boundary_cap": case "boundary_commission": break;
+    case "invalid_tie": add(prized.member_id, c.W, "ALREADY_PRIZED"); break; // equal top bid, but ineligible: not a tie
+    case "unclear_yes_no": others[0].prized = "maybe"; status = "BLOCKED"; blockKind = "BAD_MEMBER"; break;
+    case "messy_format": c.indian = true; c.messy = true; break;
   }
   c.bids.sort(() => rand() - 0.5);
   const fmt = (v) => (c.indian && typeof v === "number" ? `"${inr(v)}"` : v);
-  const csvTerms = "field,value\n" + Object.entries(c.terms).map(([k, v]) => `${k},${["gross_chit_amount", "instalment"].includes(k) ? fmt(v) : v}`).join("\n") + "\n";
-  const csvMembers = "member_id,name,prized,arrears,guarantor\n" + c.members.map((m) => [m.member_id, m.name, m.prized, m.arrears, m.guarantor].join(",")).join("\n") + "\n";
-  const csvBids = "member_id,discount\n" + c.bids.map((b) => `${b.id},${fmt(b.d)}`).join("\n") + "\n";
+  // messy_format: the way a judge might type it: own file names, portal-style headers, Y/N, % and Rs.
+  const M = c.messy;
+  const LABEL = { group_id: "Group", gross_chit_amount: "Chit Value", members: "No. of Members", instalment: "Monthly Instalment", commission_pct: "Foreman Commission", max_discount_pct: "Discount Cap", auction_no: "Auction" };
+  const tv = (k, v) => (["gross_chit_amount", "instalment"].includes(k) ? fmt(v) : M && k.endsWith("_pct") ? `${v}%` : v);
+  const yn = (v) => (M && (v === "yes" || v === "no") ? (v === "yes" ? "Y" : "N") : v);
+  const csvTerms = (M ? "Field,Value\n" : "field,value\n") + Object.entries(c.terms).map(([k, v]) => `${M ? LABEL[k] : k},${tv(k, v)}`).join("\n") + "\n";
+  const csvMembers = (M ? "Ticket No,Member Name,Already Prized,Dues Pending,Surety\n" : "member_id,name,prized,arrears,guarantor\n") + c.members.map((m) => [m.member_id, m.name, yn(m.prized), m.arrears, yn(m.guarantor)].join(",")).join("\n") + "\n";
+  const csvBids = (M ? "Ticket No,Bid Amount,Remarks\n" : "member_id,discount\n") + c.bids.map((b) => `${b.id},${M && typeof b.d === "number" ? `"Rs. ${b.d.toLocaleString("en-IN")}"` : fmt(b.d)}${M ? "," : ""}`).join("\n") + "\n";
   const rejected = [], superseded = [];
   c.bids.forEach((b, i) => { if (b.reason === "SUPERSEDED") superseded.push(i + 2); else if (b.reason) rejected.push({ row: i + 2, reason: b.reason }); });
   const expected = { kind, status };
@@ -79,7 +90,8 @@ function build(kind, s) {
     });
   }
   if (status !== "BLOCKED" || blockKind === "NO_VALID_BID") { expected.rejected = rejected; expected.superseded = superseded; }
-  return { files: { "terms.csv": csvTerms, "members.csv": csvMembers, "bids.csv": csvBids }, expected };
+  const names = M ? ["group_terms.csv", "subscribers.csv", "auction_sheet.csv"] : ["terms.csv", "members.csv", "bids.csv"];
+  return { files: { [names[0]]: csvTerms, [names[1]]: csvMembers, [names[2]]: csvBids }, expected };
 }
 
 function write(dir, c) {
@@ -89,7 +101,7 @@ function write(dir, c) {
   writeFileSync(join(dir, "expected.json"), JSON.stringify(c.expected, null, 2) + "\n");
 }
 
-const KINDS = ["normal", "above_cap", "already_prized", "in_arrears", "unknown_member", "below_commission", "not_a_number", "poisoned", "superseded", "tie", "no_guarantor", "bad_commission", "bad_cap", "bad_instalment", "no_valid_bid", "indian_format"];
+const KINDS = ["normal", "above_cap", "already_prized", "in_arrears", "unknown_member", "below_commission", "not_a_number", "poisoned", "superseded", "tie", "no_guarantor", "bad_commission", "bad_cap", "bad_instalment", "no_valid_bid", "indian_format", "boundary_cap", "boundary_commission", "invalid_tie", "unclear_yes_no", "messy_format"];
 rmSync(join(ROOT, "tests/cases"), { recursive: true, force: true });
 let count = 0;
 KINDS.forEach((k, ki) => {

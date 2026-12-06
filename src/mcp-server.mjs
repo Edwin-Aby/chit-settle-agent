@@ -48,7 +48,7 @@ function runSettlement(folder) {
 // What the model sees: every amount pre-formatted, every figure with its source.
 function settlementView(name, r, outDir) {
   const base = { run_id: name, status: r.status, report: rel(join(outDir, "report.md")) };
-  const rejected = r.rejected.map((x) => ({ source: `bids.csv row ${x.row}`, member_id: x.member_id, discount: x.discount, reason: x.reason, why: x.why }));
+  const rejected = r.rejected.map((x) => ({ source: `${x.file} row ${x.row}`, member_id: x.member_id, discount: x.discount, reason: x.reason, why: x.why }));
   if (!r.ok) {
     return json({
       ...base,
@@ -75,7 +75,7 @@ function settlementView(name, r, outDir) {
     balance_check: `${F.members.value} × ${inr(F.due_per_member.value)} = ${inr(r.balance_check.members_times_due)} = net ${inr(F.net_chit_amount.value)} + commission ${inr(F.commission.value)} → ${r.balance_check.ok ? "OK" : "MISMATCH"}`,
     payout: r.payout.held ? { held: true, reason: r.payout.reason } : { held: false, prize_amount: r.payout.amount },
     rejected_bids: rejected,
-    superseded_bids: r.superseded.map((s) => ({ source: `bids.csv row ${s.row}`, member_id: s.member_id, discount: inr(s.discount) })),
+    superseded_bids: r.superseded.map((s) => ({ source: `${s.file} row ${s.row}`, member_id: s.member_id, discount: inr(s.discount) })),
     flagged: r.flagged,
     members_in_arrears: r.dues.filter((d) => d.arrears > 0).map((d) => ({ member_id: d.member_id, arrears: inr(d.arrears), total_due: inr(d.total), source: d.source })),
   });

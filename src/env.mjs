@@ -25,7 +25,5 @@ export function modelConfig() {
 export function agentManifest(model) {
   const def = JSON.parse(readFileSync(resolve(ROOT, "agent/chit-settle-agent.json"), "utf8"));
   def.manifest.model.name = model;
-  // The checker subagent may run on a stronger model; by default it uses the same one.
-  def.manifest.instructions = def.manifest.instructions.replaceAll("${CHECKER_MODEL}", process.env.CHECKER_MODEL || model);
   return def;
 }

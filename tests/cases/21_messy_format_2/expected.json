@@ -1,0 +1,13 @@
+{
+  "kind": "messy_format",
+  "status": "SETTLED",
+  "winner": "M08",
+  "discount": 13900,
+  "net_chit_amount": 86100,
+  "commission": 5000,
+  "share_of_discount": 445,
+  "due_per_member": 4555,
+  "payout_held": false,
+  "rejected": [],
+  "superseded": []
+}

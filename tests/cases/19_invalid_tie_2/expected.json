@@ -1,0 +1,18 @@
+{
+  "kind": "invalid_tie",
+  "status": "SETTLED",
+  "winner": "M04",
+  "discount": 9400,
+  "net_chit_amount": 90600,
+  "commission": 6000,
+  "share_of_discount": 170,
+  "due_per_member": 4830,
+  "payout_held": false,
+  "rejected": [
+    {
+      "row": 5,
+      "reason": "ALREADY_PRIZED"
+    }
+  ],
+  "superseded": []
+}

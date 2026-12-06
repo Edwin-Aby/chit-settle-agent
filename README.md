@@ -46,10 +46,10 @@ The agent takes **one folder with three CSV files**: `terms.csv` (`field,value`:
 
 | Command | What it checks | Result (7 Dec 2026) |
 |---|---|---|
-| `npm run test:unit` | one test per rubric rule | 11/11 |
-| `npm test` | the engine on 64 generated cases (16 types), answers written by construction | 64/64 |
+| `npm run test:unit` | one test per rubric rule, boundaries (bid exactly at the cap or the commission), messy judge-style inputs (renamed files, `Ticket No`, `Rs.`, `5%`, `Y`/`N`), strict yes/no, plus 500 randomised groups checked against an independent statement of the rules | 23/23 (also run once with `FUZZ_RUNS=3000`: all invariants hold) |
+| `npm test` | the engine on 84 generated cases (21 types), answers written by construction | 84/84 |
 | `OUT_DIR=out/smoke node scripts/smoke-mcp.mjs` | every tool and guard: wrong amount, double payment, held payout, tie, path outside project, wrong token | 17/17 |
-| `npm run eval -- --one-per-kind` | the full agent through TrueForge, one case per type, approvals automatic | 16/16 types pass (Gemini 3.5 Flash-Lite, checker on Gemini 3.5 Flash) |
+| `EVAL_PAUSE_S=40 npm run eval -- --one-per-kind` | the full agent through TrueForge, one case per type, approvals automatic, maker and checker subagent | 21/21 types pass (Gemini 3.5 Flash-Lite; about 25k tokens per full settlement, about 6k when it stops on bad input) |
 
 ## Law notes
 

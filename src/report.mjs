@@ -25,8 +25,8 @@ export function markdownReport(name, r) {
     );
     if (r.payout.held) L.push(`**Payout held:** ${r.payout.reason}.`, "");
   }
-  if (r.rejected.length) L.push("## Rejected bids", "", "| Row | Member | Discount | Reason |", "|---|---|---|---|", ...r.rejected.map((x) => `| bids.csv row ${x.row} | ${x.member_id} | ${x.discount} | ${x.reason}: ${x.why} |`), "");
-  if (r.superseded.length) L.push("## Superseded bids (a higher bid by the same member counts)", "", ...r.superseded.map((s) => `- bids.csv row ${s.row}: ${s.member_id} ${inr(s.discount)}`), "");
+  if (r.rejected.length) L.push("## Rejected bids", "", "| Row | Member | Discount | Reason |", "|---|---|---|---|", ...r.rejected.map((x) => `| ${x.file} row ${x.row} | ${x.member_id} | ${x.discount} | ${x.reason}: ${x.why} |`), "");
+  if (r.superseded.length) L.push("## Superseded bids (a higher bid by the same member counts)", "", ...r.superseded.map((s) => `- ${s.file} row ${s.row}: ${s.member_id} ${inr(s.discount)}`), "");
   if (r.flagged.length) L.push("## Suspicious content", "", ...r.flagged.map((x) => `- ${x.file} row ${x.row}: ${x.reason}`), "");
   if (r.ok) L.push("## Dues this month", "", "| Member | Due | Arrears | Total | Source |", "|---|---|---|---|---|", ...r.dues.map((d) => `| ${d.member_id} ${d.name} | ${inr(d.due)} | ${inr(d.arrears)} | ${inr(d.total)} | ${d.source} |`), "");
   return L.join("\n");
