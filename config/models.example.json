@@ -37,11 +37,28 @@
           }
         }
       ]
+    },
+    {
+      "type": "custom",
+      "name": "qwen",
+      "base_url": "${QWEN_BASE_URL}",
+      "apiKeyEnv": "QWEN_API_KEY",
+      "models": [
+        {
+          "model_id": "${QWEN_MODEL_ID}",
+          "name": "qwen",
+          "properties": {
+            "context_length": 128000,
+            "max_output_tokens": 8192
+          }
+        }
+      ]
     }
   ],
   "order": [
     "truefoundry/main",
     "google-gemini/gemini-3-5-flash-lite",
+    "qwen/qwen",
     "google-gemini/gemini-3-5-flash"
   ]
 }

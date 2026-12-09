@@ -2,7 +2,7 @@
 // Run: OUT_DIR=out/smoke node scripts/smoke-mcp.mjs
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { startMcpServer } from "../src/mcp-server.mjs";
+import { startMcpServer, forgetRunsForTests } from "../src/mcp-server.mjs";
 
 const token = "smoke-token", port = 8898;
 await startMcpServer(port, token);
@@ -36,6 +36,10 @@ check("second payment refused", (await call("pay_prize", { run_id: "sample_1_nor
 await call("settle_auction", { folder: "cases/sample_1_normal" });
 check("re-settling does not allow a second payment", (await call("pay_prize", { run_id: "sample_1_normal", amount: s1.payout.prize_amount })).err);
 check("notices sent once", !(await call("send_dues_notices", { run_id: "sample_1_normal" })).err && (await call("send_dues_notices", { run_id: "sample_1_normal" })).err);
+forgetRunsForTests(); // simulate a server restart
+await call("settle_auction", { folder: "cases/sample_1_normal" });
+check("after a restart: no second payment", (await call("pay_prize", { run_id: "sample_1_normal", amount: s1.payout.prize_amount })).err);
+check("after a restart: no second notices", (await call("send_dues_notices", { run_id: "sample_1_normal" })).err);
 
 const s2raw = (await call("settle_auction", { folder: "cases/sample_2_hard" })).text;
 const s2 = JSON.parse(s2raw);

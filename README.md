@@ -36,7 +36,7 @@ Or, for the friendliest experience, from a second terminal:
 npm run agent               # pick an auction from a menu, approve each step in plain words
 ```
 
-It shows each step as it happens, asks for approval in plain words ("Pay ₹80,000.00 to M07 Anitha K?"), prints the report, and ends with the time, token count and a link to the live TrueForge session. If the model service is busy it retries the same session automatically. For a new input, put the three CSV files in a folder under `cases/` (any file names and common header names work, see [RUBRIC.md](RUBRIC.md)).
+It shows each step as it happens, asks for approval in plain words ("Pay ₹80,000.00 to M07 Indu P?"), prints the report, and ends with the time, token count and a link to the live TrueForge session. If the model service is busy it retries the same session; if a model stays unavailable (an outage or a spent daily quota), it continues automatically on the next configured model. That is safe because settling is read-only and the payment tools refuse to act twice. For the finale, configure two models (for example the TrueFoundry-credit model first and Gemini second). For a new input, put the three CSV files in a folder under `cases/` (any file names and common header names work, see [RUBRIC.md](RUBRIC.md)).
 
 ## How it works
 

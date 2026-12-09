@@ -48,9 +48,12 @@ function runSettlement(folder) {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "report.json"), JSON.stringify({ run_id: name, ...r }, null, 2));
   writeFileSync(join(outDir, "report.md"), markdownReport(name, r));
-  // Re-settling the same auction must never reset what already happened (no double payment).
+  // Re-settling the same auction must never reset what already happened (no double payment),
+  // even after a server restart: the records on disk are the source of truth.
   const prev = runs.get(name);
-  runs.set(name, { name, dir, r, outDir, paid: prev?.paid ?? false, notified: prev?.notified ?? false });
+  const paidOnDisk = existsSync(join(outDir, "payout.json"));
+  const notifiedOnDisk = existsSync(join(outDir, "outbox")) && readdirSync(join(outDir, "outbox")).length > 0;
+  runs.set(name, { name, dir, r, outDir, paid: Boolean(prev?.paid || paidOnDisk), notified: Boolean(prev?.notified || notifiedOnDisk) });
   audit({ action: "settle", run_id: name, status: r.status, winner: r.winner?.member_id ?? null, net: r.payout?.amount ?? null });
   return { name, r, outDir };
 }
@@ -196,6 +199,9 @@ function authorized(header, token) {
   const a = Buffer.from(`Bearer ${token}`), b = Buffer.from(header);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// For tests only: forget in-memory state, as a server restart would.
+export const forgetRunsForTests = () => runs.clear();
 
 export function startMcpServer(port, token) {
   const httpServer = http.createServer(async (req, res) => {

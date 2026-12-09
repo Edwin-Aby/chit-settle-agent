@@ -71,7 +71,7 @@ for (const raw of cfg.providers) {
   );
   const { apiKeyEnv, ...manifest } = provider;
   const key = apiKeyEnv ? process.env[apiKeyEnv] : undefined;
-  if (!key && provider.type !== "custom") missingVars.push(apiKeyEnv);
+  if (apiKeyEnv && !key) missingVars.push(apiKeyEnv); // a provider that needs a key is skipped without one
   if (missingVars.length) {
     log(`skip provider ${provider.name ?? provider.type}: ${missingVars.join(", ")} not set in .env`);
     continue;
@@ -111,8 +111,8 @@ if (!model) {
 
 log("");
 log(`Ready. Open ${TRUEFORGE_URL}, start a session with the "${AGENT_NAME}" agent and type, for example:`);
-log('   Reconcile the input in cases/sample_1_normal');
-log("Or run it from a terminal: npm run agent -- cases/sample_1_normal");
+log('   Settle the auction in cases/sample_1_normal');
+log("Or, friendlier, from a second terminal: npm run agent");
 log("Keep this window open. Press Ctrl+C to stop.");
 
 const stop = () => {

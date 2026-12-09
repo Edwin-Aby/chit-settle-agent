@@ -63,6 +63,7 @@ try {
     onEvent(ev) {
       if (ev.type === "session") console.log(c.dim(`Live view: ${ev.url}\n`));
       if (ev.type === "retry") console.log(c.yellow(`  The model service is busy; retrying in ${ev.wait / 1000}s…`));
+      if (ev.type === "fallback") console.log(c.yellow(`  ${ev.from} is unavailable; continuing on ${ev.to}. Nothing already paid can be paid again.`));
       for (const tc of ev.toolCalls ?? []) {
         const name = tc.toolInfo?.name ?? tc.function?.name;
         if (!name || seen.has(tc.id) || !STEP[name]) continue;

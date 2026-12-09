@@ -5,11 +5,17 @@ import { TRUEFORGE_URL, MCP_NAME, AGENT_NAME, modelConfig, agentManifest } from 
 
 export const instructionFor = (folder) => `Settle the auction in ${folder}`;
 
-export async function pickModel(tf) {
+// Models to try, best first: MODEL from .env, then the configured order, then anything else available.
+export async function modelCandidates(tf) {
   const available = (await tf.models.list()).data.map((m) => m.name);
-  const cfg = modelConfig();
-  return process.env.MODEL || (cfg.order ?? []).find((m) => available.includes(m)) || available[0];
+  const order = [process.env.MODEL, ...(modelConfig().order ?? []), ...available].filter((m) => m && available.includes(m));
+  return [...new Set(order)];
 }
+export const pickModel = async (tf) => (await modelCandidates(tf))[0];
+
+// A busy or rate-limited service may recover in seconds; a spent daily quota will not.
+const TRANSIENT = /high demand|overloaded|unavailable|rate.?limit|\b429\b|\b5\d\d\b|timed? ?out|try again/i;
+const DAILY_QUOTA = /per day|daily/i;
 
 function resolveCalls(event, events) {
   return (event.toolCalls ?? []).map((ref) => {
@@ -29,10 +35,24 @@ function resolveCalls(event, events) {
 }
 
 // decide(call) -> { allow: boolean, reason?: string } for approvals, or { content: string } for questions.
+// If a model stays unavailable after retries, the run continues in a new session on the next
+// model. That is safe: settling is read-only, and the payment tools refuse to act twice.
 export async function runAgent({ instruction, decide, onEvent }) {
   const tf = new TrueForge({ baseUrl: TRUEFORGE_URL, timeoutInSeconds: 900, maxRetries: 0 });
-  const model = await pickModel(tf);
-  if (!model) throw new Error("No model configured in TrueForge. Fill in .env and run npm start.");
+  const models = await modelCandidates(tf);
+  if (!models.length) throw new Error("No model configured in TrueForge. Fill in .env and run npm start.");
+  let res;
+  for (let i = 0; i < models.length; i++) {
+    res = await runSession(tf, models[i], { instruction, decide, onEvent });
+    // Any model-side failure (outage, quota, rejected key) moves on to the next configured model.
+    const down = res.status === "error" && (/\[Model Error\]/.test(res.message ?? "") || TRANSIENT.test(res.message ?? "") || DAILY_QUOTA.test(res.message ?? ""));
+    if (!down || i === models.length - 1) break;
+    onEvent?.({ type: "fallback", from: models[i], to: models[i + 1], reason: res.message });
+  }
+  return res;
+}
+
+async function runSession(tf, model, { instruction, decide, onEvent }) {
   const spec = agentManifest(model).manifest;
   const { data } = await tf.sessions.create({ agent: { spec } });
   const sessionId = data.id;
@@ -84,9 +104,8 @@ export async function runAgent({ instruction, decide, onEvent }) {
 
   // A provider outage or rate limit ends the turn with an error. Continue the same session:
   // its history and tool results are kept, and the tools refuse to send or post twice.
-  const TRANSIENT = /high demand|overloaded|unavailable|rate.?limit|\b429\b|\b5\d\d\b|timed? ?out|try again/i;
   let result = await runTurn(instruction);
-  for (let attempt = 1; attempt <= 4 && result.status === "error" && TRANSIENT.test(result.message ?? ""); attempt++) {
+  for (let attempt = 1; attempt <= 3 && result.status === "error" && TRANSIENT.test(result.message ?? "") && !DAILY_QUOTA.test(result.message ?? ""); attempt++) {
     const wait = 4000 * attempt;
     onEvent?.({ type: "retry", attempt, wait, reason: result.message });
     await new Promise((r) => setTimeout(r, wait));
@@ -105,7 +124,10 @@ export async function runAgent({ instruction, decide, onEvent }) {
       toolCalls.push(n);
     }
   }
-  return { ...result, sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model, toolCalls };
+  // Count tokens across every turn, retries included, so reported cost is never understated.
+  let total_tokens = 0;
+  for (const ev of events.values()) if (ev.type === "turn.done") total_tokens += ev.state?.metrics?.totalTokens ?? ev.state?.metrics?.total_tokens ?? 0;
+  return { ...result, metrics: { ...(result.metrics ?? {}), total_tokens }, sessionId, url: `${TRUEFORGE_URL}/sessions/${sessionId}`, model, toolCalls };
 }
 
 export { MCP_NAME, AGENT_NAME };

@@ -50,23 +50,23 @@ td.n{white-space:nowrap;font-weight:700}
 <ul><li>The model never computes money; it copies pre-formatted figures from code.</li>
 <li>Instruction-like text in a file is flagged and <b>withheld from the model</b>; the poisoned bid is rejected.</li>
 <li>Broken input, unclear yes/no values or a tie stop the run and ask; nothing is paid.</li>
-<li>Every settlement, payment and refusal goes to an audit log; secret scan and 0 known dependency vulnerabilities.</li></ul></div>
+<li>Every settlement, payment and refusal goes to an audit log, and payment records on disk prevent a second payment even after a restart; secret scan and 0 known dependency vulnerabilities.</li></ul></div>
 </div>
 
-<div><h2>Test results (7 Dec 2026)</h2>
+<div><h2>Test results (10 Dec 2026)</h2>
 <table><thead><tr><th>Test</th><th>What it covers</th><th>Result</th></tr></thead><tbody>
 <tr><td>Unit tests</td><td>every rubric rule, boundaries (exactly at the cap or the commission), judge-style messy files, strict yes/no</td><td class="n">22/22</td></tr>
 <tr><td>Randomised invariants</td><td>random groups against an independent statement of the rules: eligible winner, best valid bid, justified rejections, balance</td><td class="n">500/run · 3,000 once</td></tr>
 <tr><td>Generated cases</td><td>84 cases, 21 types, answers written by construction (not by our engine)</td><td class="n">84/84</td></tr>
-<tr><td>Tool and guard checks</td><td>audit, withheld poisoned text, wrong amount, double pay, held payout, tie, path escape, bad token, oversized request</td><td class="n">20/20</td></tr>
-<tr><td>Real agent via TrueForge</td><td>one case per type, approvals automatic, maker and checker</td><td class="n">21/21 types<sup>*</sup></td></tr>
+<tr><td>Tool and guard checks</td><td>audit, withheld poisoned text, wrong amount, double pay, held payout, tie, path escape, bad token, oversized request, no second payment after a restart</td><td class="n">22/22</td></tr>
+<tr><td>Real agent via TrueForge</td><td>one case per type, approvals automatic, maker and checker</td><td class="n">21/21 types</td></tr>
 </tbody></table>
-<p class="note">* Full 21-type pass on the previous checker design (Gemini 3.5 Flash-Lite). The token-lean checker passed 3/3 cases and the hard sample before the free daily quota ran out; it uses 7 tool calls and about 20k tokens per settlement (code audited 16 amounts and 8 citations), and about 6k tokens when it stops on bad input.</p></div>
+<p class="note">Live run on Gemini 3.5 Flash-Lite, 10 Dec: a full settlement takes 7 tool calls and about 21k tokens (17k to 29k) including the checker; a safe stop takes 1 call and about 4.7k. Also verified live: denying both approvals pays and sends nothing, and when the first model fails the run continues on the next model and completes.</p></div>
 
 <div class="g2">
 <div><h2>Models</h2>
 <ul><li>Gemini 3.5 Flash-Lite (main), through TrueForge.</li>
-<li>Gemini 3.5 Flash (backup), through TrueForge.</li>
+<li>Gemini 3.5 Flash (backup), through TrueForge; if a model fails, the run continues on the next one. A Qwen backup is configured but not yet tested.</li>
 <li>A TrueFoundry-credit model, to be added once access arrives; every call goes through TrueForge, no provider SDK in the code.</li></ul></div>
 <div><h2>Known limitations</h2>
 <ul><li>The share of discount is split equally among all members; other sharing schemes are out of scope.</li>
